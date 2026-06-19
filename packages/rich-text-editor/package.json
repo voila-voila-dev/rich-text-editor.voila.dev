@@ -2,6 +2,7 @@
   "name": "@voila/rich-text-editor",
   "version": "0.1.0",
   "type": "module",
+  "files": ["src"],
   "sideEffects": [
     "**/*.css"
   ],
