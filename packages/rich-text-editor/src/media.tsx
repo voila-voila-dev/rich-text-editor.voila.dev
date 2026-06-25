@@ -16,6 +16,7 @@
 // pattern (a void element + the host's upload) and are additive — the wire
 // adapter preserves them opaquely until then.
 
+import { ImageIcon } from "@phosphor-icons/react/ssr";
 import type { NodeComponent } from "platejs";
 import type { AnyPlatePlugin, PlateEditor, PlateElementProps } from "platejs/react";
 import { createPlatePlugin, PlateElement, useEditorReadOnly, useEditorRef } from "platejs/react";
@@ -277,7 +278,7 @@ export function RichTextImageButton({
         onMouseDown={(event) => event.preventDefault()}
         onClick={() => inputRef.current?.click()}
       >
-        {label}
+        <ImageIcon aria-hidden />
       </button>
       <input
         ref={inputRef}
