@@ -7,6 +7,20 @@
 // opaque preservation (see `./wire`).
 
 import {
+  CodeIcon,
+  ListBulletsIcon,
+  ListNumbersIcon,
+  ParagraphIcon,
+  QuotesIcon,
+  TextBIcon,
+  TextHOneIcon,
+  TextHThreeIcon,
+  TextHTwoIcon,
+  TextItalicIcon,
+  TextStrikethroughIcon,
+  TextUnderlineIcon,
+} from "@phosphor-icons/react/ssr";
+import {
   BlockquoteRules,
   BoldRules,
   CodeRules,
@@ -36,6 +50,7 @@ import {
 } from "@platejs/list-classic/react";
 import { type NodeComponent, type NodeComponents, NodeIdPlugin } from "platejs";
 import { type AnyPlatePlugin, createPlatePlugin, ParagraphPlugin } from "platejs/react";
+import type { ComponentType } from "react";
 import type { MarkdownFlavor } from "../markdown.ts";
 import { type MediaOptions, mediaPlugins } from "../media.tsx";
 import { type MentionOptions, mentionPlugins } from "../mention.tsx";
@@ -340,6 +355,15 @@ export function deriveMarkdownPlugins(flavor: MarkdownFlavor): DerivedEditorConf
 /** How a toolbar control drives the editor: a block turn-into, a mark, a list. */
 export type ToolbarControlKind = "block" | "mark" | "list";
 
+/**
+ * A toolbar control's icon — a Phosphor icon component. Typed loosely (just the
+ * props the toolbar passes) so any `@phosphor-icons/react` icon assigns to it.
+ */
+export type ToolbarIcon = ComponentType<{
+  readonly className?: string;
+  readonly "aria-hidden"?: boolean;
+}>;
+
 /** A single toolbar button, resolved from the field's allowed kinds. */
 export interface ToolbarControl {
   readonly control: ToolbarControlKind;
@@ -347,8 +371,10 @@ export interface ToolbarControl {
   readonly wireType: string;
   /** Plate node/mark key the control toggles (e.g. `h1`, `bold`, `ul`). */
   readonly plateKey: string;
-  /** Accessible label, e.g. "Heading 1". */
+  /** Accessible label, e.g. "Heading 1" — used as the button's `aria-label`/`title`. */
   readonly label: string;
+  /** Icon shown on the button (the label moves to `aria-label`/`title`). */
+  readonly icon: ToolbarIcon;
 }
 
 /** The toolbar's controls, grouped for rendering with separators. */
@@ -358,29 +384,32 @@ export interface ToolbarModel {
   readonly lists: ReadonlyArray<ToolbarControl>;
 }
 
-/** Display order + labels for block turn-into controls. */
-const BLOCK_CONTROLS: ReadonlyArray<readonly [wireType: string, label: string]> = [
-  ["paragraph", "Paragraph"],
-  ["heading-1", "Heading 1"],
-  ["heading-2", "Heading 2"],
-  ["heading-3", "Heading 3"],
-  ["blockquote", "Quote"],
-];
+/** Display order + label + icon for block turn-into controls. */
+const BLOCK_CONTROLS: ReadonlyArray<readonly [wireType: string, label: string, icon: ToolbarIcon]> =
+  [
+    ["paragraph", "Paragraph", ParagraphIcon],
+    ["heading-1", "Heading 1", TextHOneIcon],
+    ["heading-2", "Heading 2", TextHTwoIcon],
+    ["heading-3", "Heading 3", TextHThreeIcon],
+    ["blockquote", "Quote", QuotesIcon],
+  ];
 
-/** Display order + labels for mark controls. */
-const MARK_CONTROLS: ReadonlyArray<readonly [wireType: string, label: string]> = [
-  ["bold", "Bold"],
-  ["italic", "Italic"],
-  ["underline", "Underline"],
-  ["strikethrough", "Strikethrough"],
-  ["code", "Code"],
-];
+/** Display order + label + icon for mark controls. */
+const MARK_CONTROLS: ReadonlyArray<readonly [wireType: string, label: string, icon: ToolbarIcon]> =
+  [
+    ["bold", "Bold", TextBIcon],
+    ["italic", "Italic", TextItalicIcon],
+    ["underline", "Underline", TextUnderlineIcon],
+    ["strikethrough", "Strikethrough", TextStrikethroughIcon],
+    ["code", "Code", CodeIcon],
+  ];
 
-/** Display order + labels for list controls. */
-const LIST_CONTROLS: ReadonlyArray<readonly [wireType: string, label: string]> = [
-  ["bullet-list", "Bulleted list"],
-  ["ordered-list", "Numbered list"],
-];
+/** Display order + label + icon for list controls. */
+const LIST_CONTROLS: ReadonlyArray<readonly [wireType: string, label: string, icon: ToolbarIcon]> =
+  [
+    ["bullet-list", "Bulleted list", ListBulletsIcon],
+    ["ordered-list", "Numbered list", ListNumbersIcon],
+  ];
 
 /**
  * Resolves a field's allowed `elements`/`marks` into the fixed-toolbar model,
@@ -396,26 +425,26 @@ export function deriveToolbar(
   const markSet = new Set(marks);
 
   const blocks: ToolbarControl[] = [];
-  for (const [wireType, label] of BLOCK_CONTROLS) {
+  for (const [wireType, label, icon] of BLOCK_CONTROLS) {
     const cap = supportedElements[wireType];
     if (cap && elementSet.has(wireType)) {
-      blocks.push({ control: "block", wireType, plateKey: cap.plateKey, label });
+      blocks.push({ control: "block", wireType, plateKey: cap.plateKey, label, icon });
     }
   }
 
   const markControls: ToolbarControl[] = [];
-  for (const [wireType, label] of MARK_CONTROLS) {
+  for (const [wireType, label, icon] of MARK_CONTROLS) {
     const cap = supportedMarks[wireType];
     if (cap && markSet.has(wireType)) {
-      markControls.push({ control: "mark", wireType, plateKey: cap.plateKey, label });
+      markControls.push({ control: "mark", wireType, plateKey: cap.plateKey, label, icon });
     }
   }
 
   const lists: ToolbarControl[] = [];
-  for (const [wireType, label] of LIST_CONTROLS) {
+  for (const [wireType, label, icon] of LIST_CONTROLS) {
     const cap = supportedElements[wireType];
     if (cap && elementSet.has(wireType)) {
-      lists.push({ control: "list", wireType, plateKey: cap.plateKey, label });
+      lists.push({ control: "list", wireType, plateKey: cap.plateKey, label, icon });
     }
   }
 

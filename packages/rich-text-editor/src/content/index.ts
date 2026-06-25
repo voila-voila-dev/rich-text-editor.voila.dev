@@ -18,6 +18,7 @@ export type {
   MarkCapability,
   ToolbarControl,
   ToolbarControlKind,
+  ToolbarIcon,
   ToolbarModel,
 } from "./capabilities.ts";
 export {

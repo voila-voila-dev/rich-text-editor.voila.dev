@@ -112,6 +112,7 @@ function ToolbarButton({ control }: { control: ToolbarControl }): ReactNode {
   const editor = useEditorRef();
   const readOnly = useEditorReadOnly();
   const active = useControlActive(control);
+  const Icon = control.icon;
 
   function apply() {
     switch (control.control) {
@@ -146,7 +147,7 @@ function ToolbarButton({ control }: { control: ToolbarControl }): ReactNode {
         }
       }}
     >
-      {control.label}
+      <Icon aria-hidden />
     </button>
   );
 }
